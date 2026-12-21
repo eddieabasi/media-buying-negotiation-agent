@@ -1,0 +1,45 @@
+{
+  "name": "US sports CTV February negotiation",
+  "turns": [
+    {
+      "idempotency_key": "storyboard-turn-1",
+      "message": {
+        "message_id": "seller-offer-1",
+        "type": "offer",
+        "from_agent": "seller-northstar",
+        "terms": {
+          "cpm": 42,
+          "impressions": 500000,
+          "flight_start": "2026-02-01",
+          "flight_end": "2026-02-28",
+          "quality_score": 88,
+          "brand_safety": "premium",
+          "inventory_type": "ctv",
+          "geo": "US"
+        }
+      },
+      "expect_decision": "counter",
+      "expect_status": "countered"
+    },
+    {
+      "idempotency_key": "storyboard-turn-2",
+      "message": {
+        "message_id": "seller-counter-2",
+        "type": "counter_offer",
+        "from_agent": "seller-northstar",
+        "terms": {
+          "cpm": 32,
+          "impressions": 450000,
+          "flight_start": "2026-02-01",
+          "flight_end": "2026-02-28",
+          "quality_score": 88,
+          "brand_safety": "premium",
+          "inventory_type": "ctv",
+          "geo": "US"
+        }
+      },
+      "expect_decision": "accept",
+      "expect_status": "accepted"
+    }
+  ]
+}
