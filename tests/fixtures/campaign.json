@@ -1,0 +1,22 @@
+{
+  "campaign_id": "cmp-sports-feb",
+  "goal": "Reach US sports fans on connected TV in February",
+  "max_budget": 15000,
+  "target_cpm": 28,
+  "max_cpm": 34,
+  "min_quality_score": 70,
+  "min_brand_safety": "premium",
+  "allowed_inventory_types": ["ctv"],
+  "allowed_geos": ["US"],
+  "flight_start": "2026-02-01",
+  "flight_end": "2026-02-28",
+  "max_turns": 6,
+  "performance_history": [
+    {
+      "inventory_type": "ctv",
+      "geo": "US",
+      "observed_cpm": 29.5,
+      "outcome": "delivered above completion benchmark"
+    }
+  ]
+}
