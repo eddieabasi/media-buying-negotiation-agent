@@ -1,0 +1,42 @@
+# Example Cloud Build pipeline. Running this creates and updates billable GCP resources.
+# Substitute values before use. Do not run it unless you intend to deploy.
+
+substitutions:
+  _REGION: us-central1
+  _SERVICE: media-buying-negotiation-agent
+  _REPOSITORY: media-buying-negotiation
+  _RUNTIME_SA: media-buying-negotiation
+
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - -t
+      - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPOSITORY}/${_SERVICE}:$SHORT_SHA
+      - .
+
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - push
+      - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPOSITORY}/${_SERVICE}:$SHORT_SHA
+
+  - name: gcr.io/google.com/cloudsdktool/cloud-sdk
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - ${_SERVICE}
+      - --image=${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPOSITORY}/${_SERVICE}:$SHORT_SHA
+      - --region=${_REGION}
+      - --platform=managed
+      - --service-account=${_RUNTIME_SA}@$PROJECT_ID.iam.gserviceaccount.com
+      - --no-allow-unauthenticated
+      - --set-env-vars=APP_ENV=production,SESSION_STORE=postgres,GEMINI_PROVIDER=vertex,PUBSUB_ENABLED=true,GOOGLE_CLOUD_PROJECT=$PROJECT_ID,GOOGLE_CLOUD_LOCATION=${_REGION},PUBSUB_TOPIC=media-buying-negotiation-turns
+      - --set-secrets=DATABASE_URL=negotiation-database-url:latest,NEGOTIATION_SIGNING_KEY=negotiation-signing-key:latest,NEGOTIATION_API_TOKEN=negotiation-api-token:latest
+      - --add-cloudsql-instances=$PROJECT_ID:${_REGION}:media-buying-negotiation-pg
+
+images:
+  - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPOSITORY}/${_SERVICE}:$SHORT_SHA
+
+options:
+  logging: CLOUD_LOGGING_ONLY
